@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Smart Job Application & Placement Management System (Jobflow)",
+    "_postman_id": "a7f14a8e-52a4-4f6a-9d63-3e84b445b111",
+    "description": "Complete REST API collection for Student & Placement Admin endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "student_token", "value": "" },
+    { "key": "student_refresh", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "job_id", "value": "1" },
+    { "key": "application_id", "value": "1" },
+    { "key": "notification_id", "value": "1" },
+    { "key": "student_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('student_token', data.access);",
+                  "  pm.collectionVariables.set('student_refresh', data.refresh);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"kusumapriya\",\n  \"email\": \"kusumapriya@student.edu\",\n  \"password\": \"PriyaPass123!\",\n  \"full_name\": \"Palvadi Kanya Kusuma Priya\",\n  \"college\": \"National Institute of Technology\",\n  \"department\": \"Computer Science\",\n  \"graduation_year\": 2026\n}"
+            },
+            "url": "{{base_url}}/api/auth/register/"
+          }
+        },
+        {
+          "name": "Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('student_token', data.access);",
+                  "  pm.collectionVariables.set('student_refresh', data.refresh);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"kusumapriya@student.edu\",\n  \"password\": \"PriyaPass123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login/"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('admin_token', data.access);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"AdminPass123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login/"
+          }
+        },
+        {
+          "name": "Refresh JWT Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{student_refresh}}\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/refresh/"
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/auth/me/"
+          }
+        },
+        {
+          "name": "Update Current User (Me)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rayden\",\n  \"email\": \"rayden@student.edu\",\n  \"first_name\": \"Rayden\",\n  \"last_name\": \"Patel\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/me/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Student Profile & Dashboard",
+      "item": [
+        {
+          "name": "Get Student Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/profile/"
+          }
+        },
+        {
+          "name": "Update Student Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{student_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Rayden Patel\",\n  \"phone\": \"+91 9876543210\",\n  \"college\": \"National Institute of Technology\",\n  \"department\": \"Computer Science\",\n  \"cgpa\": \"8.90\",\n  \"graduation_year\": 2026,\n  \"skills\": \"Python, Django, React, Tailwind CSS, SQL, Figma\",\n  \"summary\": \"Full-stack developer passionate about building clean, scalable web products.\",\n  \"experience\": \"Software Engineering Intern at TechCorp (May 2025 - Aug 2025): Built REST APIs with Django and React dashboards.\",\n  \"education\": \"B.Tech in Computer Science & Engineering (2022 - 2026)\"\n}"
+            },
+            "url": "{{base_url}}/api/profile/"
+          }
+        },
+        {
+          "name": "Upload PDF Resume",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "resume", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/api/profile/resume/"
+          }
+        },
+        {
+          "name": "Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/dashboard/summary/"
+          }
+        },
+        {
+          "name": "Resume Strength Analyzer",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/dashboard/resume-strength/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Student Jobs, Applications & Notifications",
+      "item": [
+        {
+          "name": "List Jobs (Search & Filter)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/jobs/?search=&location=&job_type=&page=1"
+          }
+        },
+        {
+          "name": "Recommended Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/jobs/recommended/"
+          }
+        },
+        {
+          "name": "Apply to Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/jobs/{{job_id}}/apply/"
+          }
+        },
+        {
+          "name": "My Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/applications/?status=&search=&page=1"
+          }
+        },
+        {
+          "name": "Upcoming Interviews",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/interviews/"
+          }
+        },
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/notifications/"
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": "{{base_url}}/api/notifications/{{notification_id}}/read/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin (Placement Officer)",
+      "item": [
+        {
+          "name": "Admin Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/stats/"
+          }
+        },
+        {
+          "name": "Admin List Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/jobs/"
+          }
+        },
+        {
+          "name": "Admin Create Job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('job_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Full Stack Engineer\",\n  \"company\": \"Gojek\",\n  \"location\": \"Jakarta\",\n  \"job_type\": \"Full-Time\",\n  \"salary_range\": \"$70k - $95k\",\n  \"description\": \"Build modern placement and mobility web platforms.\",\n  \"required_skills\": \"Python, Django, React, SQL\",\n  \"deadline\": \"2027-01-31\",\n  \"is_active\": true\n}"
+            },
+            "url": "{{base_url}}/api/admin/jobs/"
+          }
+        },
+        {
+          "name": "Admin Update Job",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Senior Full Stack Engineer\",\n  \"company\": \"Gojek\",\n  \"location\": \"Jakarta\",\n  \"job_type\": \"Full-Time\",\n  \"salary_range\": \"$80k - $110k\",\n  \"description\": \"Build modern placement and mobility web platforms.\",\n  \"required_skills\": \"Python, Django, React, SQL\",\n  \"deadline\": \"2027-01-31\",\n  \"is_active\": true\n}"
+            },
+            "url": "{{base_url}}/api/admin/jobs/{{job_id}}/"
+          }
+        },
+        {
+          "name": "Admin Delete Job",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/jobs/{{job_id}}/"
+          }
+        },
+        {
+          "name": "Admin List Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/applications/?job=&status="
+          }
+        },
+        {
+          "name": "Admin Update Application Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Shortlisted\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/applications/{{application_id}}/status/"
+          }
+        },
+        {
+          "name": "Admin Schedule Interview",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"application\": \"{{application_id}}\",\n  \"title\": \"Technical Test\",\n  \"date_time\": \"2026-12-28T10:00:00Z\",\n  \"mode\": \"Online\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/interviews/"
+          }
+        },
+        {
+          "name": "Admin List Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/students/?search="
+          }
+        },
+        {
+          "name": "Admin Deactivate Student",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/admin/students/{{student_id}}/"
+          }
+        }
+      ]
+    }
+  ]
+}
